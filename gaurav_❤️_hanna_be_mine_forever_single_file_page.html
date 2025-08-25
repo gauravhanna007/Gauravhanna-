@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gaurav ❤️ Hanna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --card:#111827cc;      /* gray-900/80 */
+      --accent:#f472b6;      /* pink-400 */
+      --accent-2:#fb7185;    /* rose-400 */
+      --text:#e5e7eb;        /* gray-200 */
+      --muted:#94a3b8;       /* slate-400 */
+      --yes:#34d399;         /* emerald-400 */
+      --no:#f87171;          /* red-400 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:"Poppins", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+      color:var(--text); background:radial-gradient(1200px 800px at 70% -10%, #1f2937 0%, var(--bg) 50%) no-repeat, var(--bg);
+      overflow:hidden;
+    }
+    .wrap{position:relative; height:100%; display:grid; place-items:center;}
+    .card{
+      width:min(560px, 92vw); padding:28px 28px 36px; background:backdrop-filter(12px) var(--card);
+      backdrop-filter: blur(10px); border:1px solid #1f2937; border-radius:24px; box-shadow:0 30px 70px rgba(0,0,0,.45);
+      text-align:center; position:relative; z-index:10;
+    }
+    h1{font-size:clamp(28px, 4vw, 44px); margin:4px 0 10px; line-height:1.1;}
+    h1 .heart{display:inline-block; transform:translateY(2px);}
+    p.lead{color:var(--muted); margin:0 0 18px; font-size:clamp(14px, 2.4vw, 18px)}
+    .btns{display:flex; gap:14px; justify-content:center; margin-top:10px; position:relative; height:48px}
+    button{
+      border:0; border-radius:999px; padding:12px 22px; font-weight:700; cursor:pointer; font-size:16px;
+      box-shadow:0 8px 20px rgba(0,0,0,.25); transition:transform .12s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    .yes{background:var(--yes); color:#052e1a}
+    .no{background:var(--no); color:#3b0a0a; position:absolute;}
+    button:active{transform:translateY(1px)}
+
+    /* Floating hearts */
+    .hearts{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+    .heart-float{position:absolute; bottom:-40px; opacity:.25; font-size:20px; animation:rise linear forwards;}
+    @keyframes rise{
+      to{transform:translateY(-110vh) translateX(var(--x, 0)); opacity:0}
+    }
+
+    /* Affirmation modal */
+    .modal-backdrop{position:fixed; inset:0; display:none; place-items:center; background:rgba(2,6,23,.6); backdrop-filter: blur(6px); z-index:50}
+    .modal{width:min(560px,92vw); background:#0b1220; border:1px solid #1f2937; border-radius:24px; padding:28px; text-align:center}
+    .modal h2{margin:.2rem 0 .4rem; font-size:clamp(26px,3.6vw,40px)}
+    .modal p{color:var(--muted)}
+    .modal .close{margin-top:16px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); color:#2a0f1a}
+
+    /* Tiny helper text */
+    .footer{position:fixed; inset:auto 0 16px; display:flex; justify-content:center; z-index:5}
+    .footer span{opacity:.6; font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="hearts" id="hearts"></div>
+
+    <div class="card" role="dialog" aria-labelledby="title">
+      <div style="font-size:14px; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); font-weight:800">Be Mine Forever</div>
+      <h1 id="title">Gaurav <span class="heart">❤️</span> Hanna</h1>
+      <p class="lead">Do you love me?</p>
+      <div class="btns" id="btns">
+        <button class="yes" id="yesBtn" aria-label="Yes">Yes</button>
+        <button class="no" id="noBtn" aria-label="No">No</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>Yay! I am all yours 🥰</h2>
+      <p>Forever and ever. Date night soon?</p>
+      <button class="close" id="closeModal">Okay!</button>
+    </div>
+  </div>
+
+  <div class="footer"><span>Made with 💖 for Gaurav & Hanna</span></div>
+
+  <script>
+    const wrap = document.getElementById('wrap');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const btns = document.getElementById('btns');
+    const hearts = document.getElementById('hearts');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+
+    // Position the No button initially to avoid overlap
+    function positionNoRandom() {
+      const btnRect = btns.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+      const padding = 8;
+      const maxX = btnRect.width - noRect.width - padding;
+      const x = Math.max(0, Math.min(Math.random() * maxX, maxX));
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = '0px';
+    }
+    positionNoRandom();
+
+    // Make No button escape the cursor
+    noBtn.addEventListener('mouseenter', () => {
+      const area = wrap.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const w = area.width - b.width - 16;
+      const h = area.height - b.height - 16;
+      const nx = Math.random() * w;
+      const ny = Math.random() * h;
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = nx + 'px';
+      noBtn.style.top = ny + 'px';
+    });
+
+    // On Yes, show modal + burst of hearts
+    yesBtn.addEventListener('click', () => {
+      burstHearts(26);
+      setTimeout(() => modal.style.display = 'grid', 260);
+    });
+
+    closeModal.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    // Floating hearts background
+    function spawnHeart() {
+      const span = document.createElement('span');
+      span.className = 'heart-float';
+      span.textContent = '💖';
+      const left = Math.random() * 100; // vw
+      const duration = 10 + Math.random() * 12; // s
+      const drift = (Math.random() * 120 - 60) + 'px';
+      span.style.left = left + 'vw';
+      span.style.animationDuration = duration + 's';
+      span.style.setProperty('--x', drift);
+      hearts.appendChild(span);
+      setTimeout(() => span.remove(), duration * 1000);
+    }
+    setInterval(spawnHeart, 900);
+
+    function burstHearts(n=20){
+      for(let i=0;i<n;i++){
+        setTimeout(spawnHeart, i*50);
+      }
+    }
+
+    // Accessibility: keyboard users shouldn't be trapped
+    noBtn.addEventListener('focus', () => positionNoRandom());
+  </script>
+</body>
+</html>
